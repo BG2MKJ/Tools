@@ -119,6 +119,13 @@ def main():
     parser.add_argument('--workers', type=int, default=8, help='并发下载线程数')
     parser.add_argument('--retries', type=int, default=3, help='每张图片的重试次数')
     parser.add_argument('--skip-missing', action='store_true', help='遇到 404 时跳过（默认 False），建议带上')
+    # 如果命令行显式包含 -h/--help，则打印帮助并退出（避免后续逻辑在某些环境下继续执行）
+    # argparse.parse_args() 本身也会处理帮助，但在某些自动化或集成场景下，
+    # 我们希望显式检测并显示帮助后立即退出。
+    if any(a in sys.argv for a in ('-h', '--help')):
+        parser.print_help()
+        sys.exit(0)
+
     args = parser.parse_args()
 
     out_pdf = Path(args.output).resolve()
